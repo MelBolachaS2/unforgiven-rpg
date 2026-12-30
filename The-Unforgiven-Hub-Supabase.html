@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Unforgiven — The Vampire Diaries (V5 + M20)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b090d;
+      --card-bg: #151118;
+      --border-subtle: #322830;
+      --border-gold: #6e5849;
+      --crimson: #9e1b32;
+      --crimson-glow: rgba(158, 27, 50, 0.45);
+      --purple: #7b3fa0;
+      --purple-glow: rgba(123, 63, 160, 0.45);
+      --gold: #c9a684;
+      --text-light: #efe9e4;
+      --text-muted: #9f948d;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-light);
+      font-family: 'Inter', sans-serif;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(158, 27, 50, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 92%, rgba(123, 63, 160, 0.12), transparent 36%);
+      min-height: 100vh;
+    }
+
+    .font-title {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.85rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .hub-card {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hub-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 18px rgba(201, 166, 132, 0.12);
+    }
+
+    .input-gothic {
+      background-color: #0e0b10;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-light);
+      border-radius: 0.45rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-gothic:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(201, 166, 132, 0.2);
+    }
+
+    /* Dots */
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      border: 1.5px solid #6e5849;
+      background-color: #0e0b10;
+      cursor: pointer;
+      transition: transform 0.12s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+      flex-shrink: 0;
+    }
+    .dot:hover {
+      transform: scale(1.16);
+      border-color: #d7b899;
+    }
+    .dot.filled {
+      background-color: var(--gold);
+      border-color: #efe9e4;
+      box-shadow: 0 0 6px rgba(201, 166, 132, 0.45);
+    }
+    .dot.crimson.filled {
+      background-color: var(--crimson);
+      border-color: #ff8a9b;
+      box-shadow: 0 0 8px var(--crimson-glow);
+    }
+
+    /* Track Boxes */
+    .track-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 0.25rem;
+      border: 1.5px solid #59473f;
+      background-color: #0e0b10;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .track-box:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+    .track-box.superficial.checked {
+      background-color: rgba(158, 27, 50, 0.3);
+      border-color: var(--crimson);
+      color: #fecdd3;
+    }
+    .track-box.aggravated.checked {
+      background-color: var(--crimson);
+      border-color: #ffe4e6;
+      color: #fff;
+      box-shadow: 0 0 8px var(--crimson-glow);
+    }
+    .track-box.willpower.checked {
+      background-color: rgba(201, 166, 132, 0.32);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .track-box.arcane.checked {
+      background-color: var(--purple);
+      border-color: #e9d5ff;
+      color: #fff;
+      box-shadow: 0 0 8px var(--purple-glow);
+    }
+    .track-box.humanity.checked {
+      background-color: #efe9e4;
+      border-color: #fff;
+      color: #0b090d;
+    }
+    .track-box.hunger.checked {
+      background-color: var(--crimson);
+      border-color: #ff6b81;
+      color: #fff;
+      box-shadow: 0 0 10px var(--crimson-glow);
+    }
+    .track-box.cost.checked {
+      background-color: var(--purple);
+      border-color: #e9d5ff;
+      color: #fff;
+    }
+
+    /* Tabs */
+    .tab-btn {
+      border: 1px solid var(--border-subtle);
+      background-color: #130f16;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .tab-btn:hover {
+      color: var(--text-light);
+      border-color: #6e5849;
+    }
+    .tab-btn.active {
+      background-color: #211a22;
+      color: var(--text-light);
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(201, 166, 132, 0.16);
+    }
+    .tab-btn.active-vamp {
+      border-color: var(--crimson);
+      color: #fecdd3;
+      box-shadow: 0 0 12px var(--crimson-glow);
+    }
+    .tab-btn.active-witch {
+      border-color: var(--purple);
+      color: #e9d5ff;
+      box-shadow: 0 0 12px var(--purple-glow);
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        color: #111 !important;
+        background-image: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .card {
+        background: #fff !important;
+        border: 1px solid #999 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        margin-bottom: 12px !important;
+      }
+      .input-gothic {
+        background: #fff !important;
+        color: #111 !important;
+        border-color: #999 !important;
+      }
+      .tab-section {
+        display: block !important;
+      }
+      .dot {
+        border-color: #333 !important;
+        background: #fff !important;
+      }
+      .dot.filled, .dot.crimson.filled {
+        background: #111 !important;
+        border-color: #111 !important;
+        box-shadow: none !important;
+      }
+      .track-box {
+        border-color: #333 !important;
+        background: #fff !important;
+        color: #111 !important;
+      }
+      .track-box.checked {
+        background: #ddd !important;
+        color: #000 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <!-- ==================== VIEW 1: HUB / GALERIA DE FICHAS ==================== -->
+  <div id="hubView" class="min-h-screen">
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0b090d]/92 border-b border-[#322830]">
+      <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="font-title text-2xl sm:text-3xl font-bold tracking-wider text-[#efe9e4] leading-tight">
+            THE UNFORGIVEN
+          </h1>
+          <p class="text-[11px] uppercase tracking-[0.22em] text-[#9f948d]">
+            The Vampire Diaries &bull; V5 + M20 &bull; Galeria de Personagens
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openDiceModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#211a22] border border-[#6e5849] hover:border-[#c9a684] text-[#efe9e4] transition">
+            🎲 Rolador V5
+          </button>
+          <label class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-[#322830] bg-[#151118] hover:border-[#c9a684] transition cursor-pointer">
+            ⬆ Importar JSON
+            <input type="file" accept=".json" class="hidden" onchange="importJSONToHub(event)" />
+          </label>
+          <button onclick="createNewCharacter()" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-title font-bold bg-[#9e1b32] hover:bg-[#b5223d] text-white transition shadow-lg">
+            + Nova Ficha
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 pt-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <h2 class="font-title text-lg font-bold text-[#e6d5c3]">Fichas Salvas</h2>
+          <p class="text-xs text-[#9f948d]" id="hubCountLabel">0 personagens salvos localmente no navegador.</p>
+        </div>
+      </div>
+
+      <div id="hubGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 2: FICHA DE PERSONAGEM ==================== -->
+  <div id="sheetView" class="hidden">
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0b090d]/92 border-b border-[#322830] no-print">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="backToHub()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#6e5849] bg-[#1a141c] hover:border-[#c9a684] text-[#e6d5c3] transition">
+            ← Voltar para Fichas
+          </button>
+          <div>
+            <h1 id="headerCharName" class="font-title text-base sm:text-lg font-bold tracking-wide text-[#efe9e4] leading-tight">
+              Sem Nome
+            </h1>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-[#9f948d]">
+              The Unforgiven &bull; V5 + M20
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="saveStatus" class="text-xs text-[#9f948d] mr-1">Salvo</span>
+          <button onclick="openDiceModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#9e1b32] hover:bg-[#b5223d] text-white transition shadow">
+            🎲 Rolador V5
+          </button>
+          <button onclick="exportCurrentJSON()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[#322830] bg-[#151118] hover:border-[#c9a684] transition">
+            Exportar JSON
+          </button>
+          <button onclick="window.print()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[#322830] bg-[#151118] hover:border-[#c9a684] transition">
+            Imprimir / PDF
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 pt-6 space-y-6">
+      <div class="hidden print:block text-center border-b pb-3 mb-4">
+        <h1 class="font-title text-2xl font-bold">THE UNFORGIVEN — The Vampire Diaries (V5 + M20)</h1>
+        <p class="text-xs text-gray-600">Ficha de Personagem</p>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 no-print" id="navTabs">
+        <button data-tab="geral" onclick="switchTab('geral')" class="tab-btn active px-4 py-2 rounded-lg text-xs sm:text-sm font-title font-semibold tracking-wide">
+          Identidade &amp; Atributos
+        </button>
+        <button data-tab="derivados" onclick="switchTab('derivados')" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-title font-semibold tracking-wide">
+          Derivados &amp; Vantagens
+        </button>
+        <button data-tab="vampiro" id="tabBtnVampiro" onclick="switchTab('vampiro')" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-title font-semibold tracking-wide">
+          Vampiro
+        </button>
+        <button data-tab="bruxa" id="tabBtnBruxa" onclick="switchTab('bruxa')" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-title font-semibold tracking-wide">
+          Bruxa(o)
+        </button>
+        <button data-tab="inventario" onclick="switchTab('inventario')" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-title font-semibold tracking-wide">
+          Inventário
+        </button>
+        <button data-tab="tudo" onclick="switchTab('tudo')" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-medium ml-auto">
+          Ver Tudo
+        </button>
+      </nav>
+
+      <!-- SECTION: GERAL -->
+      <section id="sec-geral" class="tab-section space-y-6">
+        <div class="card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b border-[#322830]">
+            <h2 class="font-title text-lg font-bold tracking-wide text-[#e6d5c3]">1. Identidade</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs text-[#9f948d] mr-1">Espécie:</span>
+              <label class="cursor-pointer">
+                <input type="radio" name="especie" value="Humano" class="sr-only peer" onchange="setSpecies('Humano')" />
+                <span class="px-3 py-1 rounded-full text-xs border border-[#322830] peer-checked:bg-[#e6d5c3] peer-checked:text-[#0b090d] peer-checked:font-semibold transition">Humano</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="especie" value="Vampiro" class="sr-only peer" onchange="setSpecies('Vampiro')" />
+                <span class="px-3 py-1 rounded-full text-xs border border-[#322830] peer-checked:bg-[#9e1b32] peer-checked:border-[#ff8a9b] peer-checked:text-white peer-checked:font-semibold transition">Vampiro</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="especie" value="Bruxa(o)" class="sr-only peer" onchange="setSpecies('Bruxa(o)')" />
+                <span class="px-3 py-1 rounded-full text-xs border border-[#322830] peer-checked:bg-[#7b3fa0] peer-checked:border-[#d6bcfa] peer-checked:text-white peer-checked:font-semibold transition">Bruxa(o)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-col md:flex-row gap-6">
+            <!-- Upload de Foto -->
+            <div class="flex flex-col items-center gap-2.5 shrink-0">
+              <div id="sheetPhotoPreview" class="w-32 h-32 rounded-xl overflow-hidden border-2 border-[#6e5849] bg-[#0e0b10] flex items-center justify-center shadow-lg"></div>
+              <label class="no-print px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#211a22] border border-[#6e5849] hover:border-[#c9a684] text-[#e6d5c3] cursor-pointer transition text-center w-32">
+                📷 Enviar Foto
+                <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+              </label>
+              <button type="button" onclick="removePhoto()" class="no-print text-[11px] text-[#9f948d] hover:text-rose-300 transition">
+                Remover foto
+              </button>
+            </div>
+
+            <!-- Campos -->
+            <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-xs text-[#9f948d] mb-1">Nome</label>
+                <input type="text" data-field="nome" class="input-gothic w-full px-3 py-2 text-sm" placeholder="Ex: Damon Salvatore, Bonnie Bennett..." />
+              </div>
+              <div>
+                <label class="block text-xs text-[#9f948d] mb-1">Idade real / Idade aparente</label>
+                <input type="text" data-field="idade" class="input-gothic w-full px-3 py-2 text-sm" placeholder="Ex: 170 / 25 anos" />
+              </div>
+              <div>
+                <label class="block text-xs text-[#9f948d] mb-1">Conceito</label>
+                <input type="text" data-field="conceito" class="input-gothic w-full px-3 py-2 text-sm" placeholder="Ex: Vampiro sarcástico, Bruxa protetora..." />
+              </div>
+              <div>
+                <label class="block text-xs text-[#9f948d] mb-1">Desejo</label>
+                <input type="text" data-field="desejo" class="input-gothic w-full px-3 py-2 text-sm" placeholder="Objetivo imediato" />
+              </div>
+              <div>
+                <label class="block text-xs text-[#9f948d] mb-1">Ambição</label>
+                <input type="text" data-field="ambicao" class="input-gothic w-full px-3 py-2 text-sm" placeholder="Objetivo de longo prazo" />
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs text-[#9f948d] mb-1">O que ainda é humano nele(a)</label>
+                <input type="text" data-field="humanoNele" class="input-gothic w-full px-3 py-2 text-sm" placeholder="A memória, o amor ou o traço que o(a) impede de se perder..." />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. ATRIBUTOS -->
+        <div class="card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b border-[#322830]">
+            <h2 class="font-title text-lg font-bold tracking-wide text-[#e6d5c3]">2. Atributos (1 a 5)</h2>
+            <div id="attrDistIndicator" class="text-[11px] px-2.5 py-1 rounded bg-[#0e0b10] border border-[#322830] text-[#9f948d]">
+              Criação: 1&times;4, 3&times;3, 4&times;2, 1&times;1
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="attributesContainer"></div>
+        </div>
+
+        <!-- 3. PERÍCIAS -->
+        <div class="card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b border-[#322830]">
+            <h2 class="font-title text-lg font-bold tracking-wide text-[#e6d5c3]">3. Perícias (0 a 5)</h2>
+            <div id="skillDistIndicator" class="text-[11px] px-2.5 py-1 rounded bg-[#0e0b10] border border-[#322830] text-[#9f948d]">
+              Criação: 3&times;3, 5&times;2, 7&times;1
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="skillsContainer"></div>
+
+          <div class="mt-5 pt-4 border-t border-[#322830] grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-[#9f948d] mb-1">Especialização (+1 dado)</label>
+              <input type="text" data-field="especializacao" class="input-gothic w-full px-3 py-2 text-sm" placeholder="Ex: Mentiras românticas, Faca de caça..." />
+            </div>
+            <div>
+              <label class="block text-xs text-[#9f948d] mb-1">Perícia da especialização</label>
+              <input type="text" data-field="especializacaoPericia" class="input-gothic w-full px-3 py-2 text-sm" placeholder="Ex: Lábia" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: DERIVADOS & VANTAGENS -->
+      <section id="sec-derivados" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- VITALIDADE (N superficial + N agravado) -->
+          <div class="card p-5 border-t-2 border-t-[#9e1b32]">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-title text-base font-bold text-[#fecdd3]">Vitalidade</h3>
+              <button onclick="recalcHealth()" class="no-print text-[11px] px-2 py-1 rounded border border-[#322830] hover:border-[#9e1b32] text-[#9f948d] hover:text-white transition">
+                Vigor + 3
+              </button>
+            </div>
+            <div class="flex items-center gap-3 mb-4">
+              <label class="text-xs text-[#9f948d]">Total:</label>
+              <input type="number" id="healthTotalInput" min="1" max="30" class="input-gothic w-20 px-2 py-1 text-center font-bold text-sm" oninput="onHealthTotalChange(this.value)" />
+              <span class="text-[11px] text-[#9f948d]">(N sup. e N agrav.)</span>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-[#e6d5c3]">Superficial</span>
+                  <span id="healthSupCount" class="text-[#9f948d]">0 / 0</span>
+                </div>
+                <div id="healthSupTrack" class="flex flex-wrap gap-1.5"></div>
+                <p id="healthSupAlert" class="hidden mt-1.5 text-[11px] font-semibold text-amber-300 bg-amber-950/50 border border-amber-800/60 px-2 py-1 rounded">
+                  ⚠ Prejudicado: -2 dados em testes físicos
+                </p>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-[#fecdd3]">Agravado</span>
+                  <span id="healthAggCount" class="text-[#9f948d]">0 / 0</span>
+                </div>
+                <div id="healthAggTrack" class="flex flex-wrap gap-1.5"></div>
+                <p id="healthAggAlert" class="hidden mt-1.5 text-[11px] font-semibold text-rose-200 bg-rose-950/70 border border-rose-800 px-2 py-1 rounded">
+                  ☠ Incapacitado / Torpor
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FORÇA DE VONTADE (APENAS 1 TRILHA) -->
+          <div class="card p-5 border-t-2 border-t-[#c9a684]">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-title text-base font-bold text-[#e6d5c3]">Força de Vontade</h3>
+              <button onclick="recalcWillpower()" class="no-print text-[11px] px-2 py-1 rounded border border-[#322830] hover:border-[#c9a684] text-[#9f948d] hover:text-white transition">
+                Comp. + Det.
+              </button>
+            </div>
+            <div class="flex items-center gap-3 mb-4">
+              <label class="text-xs text-[#9f948d]">Total:</label>
+              <input type="number" id="willpowerTotalInput" min="1" max="20" class="input-gothic w-20 px-2 py-1 text-center font-bold text-sm" oninput="onWillpowerTotalChange(this.value)" />
+              <span class="text-[11px] text-[#9f948d]">Gastar / Recuperar</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-[#e6d5c3]">Trilha Única</span>
+                <span id="wpCount" class="text-[#9f948d]">0 / 0</span>
+              </div>
+              <div id="wpTrack" class="flex flex-wrap gap-1.5"></div>
+              <p class="mt-3 text-[11px] text-[#9f948d]">
+                Clique para marcar ou desmarcar pontos gastos de Força de Vontade.
+              </p>
+            </div>
+          </div>
+
+          <!-- RESERVA ARCANA -->
+          <div class="card p-5 border-t-2 border-t-[#7b3fa0]">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-title text-base font-bold text-[#e9d5ff]">Reserva Arcana (Bruxas)</h3>
+              <button onclick="recalcArcane()" class="no-print text-[11px] px-2 py-1 rounded border border-[#322830] hover:border-[#7b3fa0] text-[#9f948d] hover:text-white transition">
+                3 + Det.
+              </button>
+            </div>
+            <div class="flex items-center gap-3 mb-4">
+              <label class="text-xs text-[#9f948d]">Total:</label>
+              <input type="number" id="arcaneTotalInput" min="1" max="20" class="input-gothic w-20 px-2 py-1 text-center font-bold text-sm" oninput="onArcaneTotalChange(this.value)" />
+              <span class="text-[11px] text-[#9f948d]">Gastar / Recuperar</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-[#d6bcfa]">Pontos Gastos</span>
+                <span id="arcaneCount" class="text-[#9f948d]">0 / 0</span>
+              </div>
+              <div id="arcaneTrack" class="flex flex-wrap gap-1.5"></div>
+              <p class="mt-3 text-[11px] text-[#9f948d]">
+                Cada ativação gasta 1 ponto. Recupera por completo no início da sessão ou 1 por cena de descanso.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HUMANIDADE, CONVICÇÕES & ÂNCORA -->
+        <div class="card p-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-title text-base font-bold text-[#e6d5c3]">Humanidade</h3>
+              <span id="humanityValueLabel" class="text-xs font-semibold text-[#c9a684]">7 / 10</span>
+            </div>
+            <div id="humanityTrack" class="flex flex-wrap gap-2 mb-3"></div>
+            <p class="text-[11px] text-[#9f948d] mb-4">Inicia em 7. Clique para marcar/desmarcar.</p>
+            <div class="flex items-center gap-3 p-3 rounded-lg bg-[#0e0b10] border border-[#322830]">
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="switchOnInput" class="w-4 h-4 accent-[#9e1b32]" onchange="updateSwitchOn(this.checked)" />
+                <span class="text-sm font-title font-semibold text-[#efe9e4]">Switch On (Humanidade Ligada)</span>
+              </label>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-[#9f948d] mb-1">Convicção 1</label>
+              <input type="text" data-field="conviccao1" class="input-gothic w-full px-3 py-2 text-sm" placeholder="Princípio moral ou regra pessoal..." />
+            </div>
+            <div>
+              <label class="block text-xs text-[#9f948d] mb-1">Convicção 2</label>
+              <input type="text" data-field="conviccao2" class="input-gothic w-full px-3 py-2 text-sm" placeholder="Segundo princípio moral..." />
+            </div>
+            <div>
+              <label class="block text-xs text-[#9f948d] mb-1">Âncora</label>
+              <input type="text" data-field="ancora" class="input-gothic w-full px-3 py-2 text-sm" placeholder="Quem ou o que mantém sua humanidade viva..." />
+            </div>
+          </div>
+        </div>
+
+        <!-- VANTAGENS E DEFEITOS -->
+        <div class="card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-2 border-b border-[#322830]">
+            <div>
+              <h2 class="font-title text-lg font-bold text-[#e6d5c3]">Vantagens e Defeitos</h2>
+              <p class="text-[11px] text-[#9f948d]">Criação: 7 pts de Vantagens + 2 pts de Defeitos (cada pt de Defeito dá +1 pt de Vantagem; máx. nível 3).</p>
+            </div>
+            <div id="meritCounter" class="text-xs px-3 py-1.5 rounded-lg bg-[#0e0b10] border border-[#322830] text-[#e6d5c3]">
+              Vantagens: 0/7 &bull; Defeitos: 0/2
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-semibold text-emerald-300">Vantagens</h3>
+                <button onclick="addTrait('vantagens')" class="no-print text-xs px-2.5 py-1 rounded bg-[#1b2722] border border-emerald-800/60 hover:bg-emerald-900/40 text-emerald-200 transition">
+                  + Adicionar
+                </button>
+              </div>
+              <div id="vantagensList" class="space-y-2.5"></div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-semibold text-rose-300">Defeitos</h3>
+                <button onclick="addTrait('defeitos')" class="no-print text-xs px-2.5 py-1 rounded bg-[#2a161c] border border-rose-800/60 hover:bg-rose-900/40 text-rose-200 transition">
+                  + Adicionar
+                </button>
+              </div>
+              <div id="defeitosList" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: VAMPIRO -->
+      <section id="sec-vampiro" class="tab-section hidden space-y-6">
+        <div class="card p-5 border-t-2 border-t-[#9e1b32]">
+          <h2 class="font-title text-xl font-bold text-[#fecdd3] mb-4 pb-2 border-b border-[#322830]">Vampiro</h2>
+
+          <div class="mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="font-title text-sm font-bold text-[#efe9e4]">Potência Vampírica (1 a 10)</h3>
+              <span id="potencyLevelBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#9e1b32]/30 border border-[#9e1b32] text-[#fecdd3] font-semibold">Nível 1</span>
+            </div>
+            <div id="potencyTrack" class="flex flex-wrap gap-2 mb-3"></div>
+            <div id="potencyStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs mb-2"></div>
+            <div id="potencyFeedingRule" class="text-[11px] p-2.5 rounded-lg bg-[#0e0b10] border border-[#322830] text-[#d6ccc5]"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#322830]">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-title text-sm font-bold text-[#efe9e4]">Fome de Sangue (0 a 5)</h3>
+                <span id="hungerLabel" class="text-xs font-semibold text-[#fecdd3]">0 — saciado</span>
+              </div>
+              <div id="hungerTrack" class="flex flex-wrap gap-2 mb-2"></div>
+              <p class="text-[11px] text-[#9f948d]">Dados de Fome substituem dados normais. Crítico com 10 de Fome = <strong>Crítico Descontrolado</strong>.</p>
+            </div>
+            <div>
+              <label class="block font-title text-sm font-bold text-[#efe9e4] mb-2">Tipo de Predador (+2 dados na caça)</label>
+              <select id="predatorSelect" class="input-gothic w-full px-3 py-2 text-sm mb-2" onchange="onPredatorChange(this.value)">
+                <option value="">Selecione...</option>
+                <option value="Sanguessuga">Sanguessuga</option>
+                <option value="Compulsivo">Compulsivo</option>
+                <option value="Fazendeiro">Fazendeiro</option>
+                <option value="Predador de Vampiros">Predador de Vampiros</option>
+                <option value="Sedutor">Sedutor</option>
+                <option value="Emboscador">Emboscador</option>
+                <option value="Consensualista">Consensualista</option>
+              </select>
+              <div id="predatorInfo" class="text-xs p-2.5 rounded-lg bg-[#0e0b10] border border-[#322830] text-[#9f948d]"></div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-[#322830]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-title text-base font-bold text-[#e6d5c3]">Disciplinas</h3>
+                <p class="text-[11px] text-[#9f948d]">Criação: 3 pontos, máx. nível 2. Ativar poder gasta 1 ponto de Força de Vontade.</p>
+              </div>
+              <button onclick="addDisciplineRow()" class="no-print text-xs px-3 py-1.5 rounded-lg bg-[#2a1218] border border-[#9e1b32] hover:bg-[#3f1a24] text-[#fecdd3] font-semibold transition">
+                + Adicionar Disciplina
+              </button>
+            </div>
+            <div id="disciplinesList" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: BRUXA(O) -->
+      <section id="sec-bruxa" class="tab-section hidden space-y-6">
+        <div class="card p-5 border-t-2 border-t-[#7b3fa0]">
+          <h2 class="font-title text-xl font-bold text-[#e9d5ff] mb-4 pb-2 border-b border-[#322830]">Bruxa(o)</h2>
+
+          <div class="mb-6">
+            <h3 class="font-title text-sm font-bold text-[#efe9e4] mb-2">Fonte de Poder</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3" id="sourcePowerButtons"></div>
+            <div id="sourcePowerInfo" class="text-xs p-3 rounded-lg bg-[#0e0b10] border border-[#322830] text-[#9f948d]"></div>
+          </div>
+
+          <div class="pt-4 border-t border-[#322830] mb-6">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-title text-sm font-bold text-[#efe9e4]">Custo Acumulado (0 a 5+)</h3>
+              <span id="costLabel" class="text-xs font-semibold text-[#d6bcfa]">Custo: 0</span>
+            </div>
+            <div id="costTrack" class="flex flex-wrap gap-2 mb-2"></div>
+            <div id="costInfo" class="text-xs p-3 rounded-lg bg-[#0e0b10] border border-[#322830] text-[#d6bcfa]"></div>
+          </div>
+
+          <div class="pt-4 border-t border-[#322830]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-title text-base font-bold text-[#e6d5c3]">Caminhos Mágicos</h3>
+                <p class="text-[11px] text-[#9f948d]">Criação: 3 pontos, máx. nível 2. Rolagem: Raciocínio/Presença + Caminho.</p>
+              </div>
+              <button onclick="addPathRow()" class="no-print text-xs px-3 py-1.5 rounded-lg bg-[#21142d] border border-[#7b3fa0] hover:bg-[#321e44] text-[#e9d5ff] font-semibold transition">
+                + Adicionar Caminho
+              </button>
+            </div>
+            <div id="pathsList" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: INVENTÁRIO -->
+      <section id="sec-inventario" class="tab-section hidden space-y-6">
+        <div class="card p-5">
+          <h2 class="font-title text-lg font-bold text-[#e6d5c3] mb-3 pb-2 border-b border-[#322830]">Equipamento / Inventário</h2>
+          <textarea data-field="inventario" rows="10" class="input-gothic w-full p-3 text-sm leading-relaxed" placeholder="Liste armas (ex: Estaca +0, Pistola 9mm +3, Espada +3), anel diurno, grimórios, verbena, itens pessoais..."></textarea>
+          <p class="mt-2 text-[11px] text-[#9f948d]">
+            Dano de armas (V5): Improvisada/Estaca +0 &bull; Impacto leve +1 &bull; Pistola .22/Canivete +2 &bull; Pistola 9mm/Espada +3 &bull; Magnum .357/Espingarda colada +4 &bull; Rifle antimaterial +6.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: ROLADOR DE DADOS V5 ==================== -->
+  <div id="diceModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 no-print">
+    <div class="card w-full max-w-xl p-5 relative border-[#6e5849]">
+      <button onclick="closeDiceModal()" class="absolute top-3 right-3 text-[#9f948d] hover:text-white text-xl px-2">&times;</button>
+      <h3 class="font-title text-lg font-bold text-[#efe9e4] mb-4">Rolador de Dados V5 — The Unforgiven</h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="block text-xs text-[#9f948d] mb-1">Atributo</label>
+          <select id="rollAttr" class="input-gothic w-full px-2.5 py-1.5 text-xs" onchange="updateRollPoolPreview()"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-[#9f948d] mb-1">Perícia</label>
+          <select id="rollSkill" class="input-gothic w-full px-2.5 py-1.5 text-xs" onchange="updateRollPoolPreview()"></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+        <div>
+          <label class="block text-xs text-[#9f948d] mb-1">Modificador</label>
+          <input type="number" id="diceMod" value="0" class="input-gothic w-full px-2 py-1.5 text-center font-bold text-sm" oninput="updateRollPoolPreview()" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#9f948d] mb-1">Reserva Total</label>
+          <input type="number" id="dicePool" min="1" max="25" value="2" class="input-gothic w-full px-2 py-1.5 text-center font-bold text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#fecdd3] mb-1">Dados de Fome</label>
+          <input type="number" id="diceHunger" min="0" max="5" value="0" class="input-gothic w-full px-2 py-1.5 text-center font-bold text-sm border-[#9e1b32]" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#9f948d] mb-1">Dificuldade</label>
+          <input type="number" id="diceDiff" min="1" max="10" value="2" class="input-gothic w-full px-2 py-1.5 text-center font-bold text-sm" />
+        </div>
+      </div>
+
+      <button onclick="rollV5Dice()" class="w-full py-2.5 rounded-lg bg-[#9e1b32] hover:bg-[#b5223d] text-white font-semibold text-sm transition mb-4">
+        Rolar Dados (d10)
+      </button>
+
+      <div id="diceResultBox" class="hidden rounded-lg bg-[#0e0b10] border border-[#322830] p-4 space-y-3">
+        <div id="diceVisuals" class="flex flex-wrap gap-2"></div>
+        <div id="diceSummary" class="text-sm font-semibold"></div>
+        <div id="diceMessyAlert" class="hidden text-xs font-semibold text-rose-200 bg-rose-950/80 border border-rose-700 p-2 rounded">
+          ⚠ Crítico Descontrolado! A ação dá certo, mas a natureza predatória interfere.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAÇÃO DE EXCLUSÃO ==================== -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 no-print">
+    <div class="card w-full max-w-sm p-5 border-[#9e1b32]">
+      <h3 class="font-title text-base font-bold text-[#fecdd3] mb-2">Excluir Ficha?</h3>
+      <p id="deleteModalText" class="text-xs text-[#d6ccc5] mb-4">Esta ação não pode ser desfeita.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeDeleteModal()" class="px-3 py-1.5 rounded-lg text-xs border border-[#322830] hover:border-[#c9a684]">Cancelar</button>
+        <button onclick="confirmDeleteCharacter()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#9e1b32] hover:bg-[#b5223d] text-white">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+<div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg text-xs font-semibold border border-[#c9a684] bg-[#151118] text-[#efe9e4] shadow-xl no-print"></div>
+
+  <script>
+    const DB_KEY = 'unforgiven_tvd_characters_db_v1';
+    const SUPABASE_URL = 'https://sckaalajosrzjirxficj.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_cJgnuJonWnbMoeIjYl2TLQ_RKAWLpwN';
+
+    let supabaseClient = null;
+    let supabaseReady = false;
+    let syncTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function initSupabase() {
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+          supabaseReady = true;
+        }
+      } catch (e) {
+        console.warn('Falha ao iniciar Supabase:', e);
+        supabaseReady = false;
+      }
+    }
+
+    const VANTAGENS_TABLE = {
+      'Recursos': {
+        base: 'Dinheiro e patrimônio.',
+        niveis: { 1: 'vive apertado.', 2: 'confortável.', 3: 'rico.' }
+      },
+      'Contatos': {
+        base: 'Gente que sabe coisas.',
+        niveis: { 1: 'em uma área.', 2: 'em duas ou três.', 3: 'na cidade toda.' }
+      },
+      'Aliados': {
+        base: 'Pessoas que ajudam.',
+        niveis: { 1: 'útil mas ocupado.', 2: 'leal.', 3: 'poderoso.' }
+      },
+      'Influência': {
+        base: 'Nome que abre portas.',
+        niveis: { 1: 'conhecido.', 2: 'respeitado.', 3: 'move instituições.' }
+      },
+      'Refúgio': {
+        base: 'Lugar seguro.',
+        niveis: { 1: 'esconderijo.', 2: 'casa protegida.', 3: 'fortaleza.' }
+      },
+      'Biblioteca ocultista': {
+        base: 'Livros raros.',
+        niveis: { 1: 'acesso básico / coleção inicial.', 2: 'dá +1 dado em pesquisa de Ocultismo.', 3: 'dá +2 dados em pesquisa de Ocultismo.' }
+      },
+      'Linhagem': {
+        base: 'Nome de família.',
+        niveis: { 1: 'família conhecida localmente.', 2: 'dá +1 dado social com quem a conhece.', 3: 'linhagem lendária/respeitada com grande peso social.' }
+      },
+      'Artefato': {
+        base: 'Objeto com efeito próprio.',
+        niveis: { 1: 'O Narrador define o efeito conforme o nível (nível 1).', 2: 'O Narrador define o efeito conforme o nível (nível 2).', 3: 'O Narrador define o efeito conforme o nível (nível 3).' }
+      },
+      'Anel diurno': {
+        base: 'Protege do sol, pode ser desativado temporariamente com magia das bruxas.',
+        niveis: {
+          1: 'Protege do sol, pode ser desativado temporariamente com magia das bruxas.',
+          2: 'Protege do sol, pode ser desativado temporariamente com magia das bruxas.',
+          3: 'Protege do sol, pode ser desativado temporariamente com magia das bruxas.'
+        }
+      }
+    };
+
+    const ATTRS = {
+      Físicos: ['Força', 'Destreza', 'Vigor'],
+      Sociais: ['Carisma', 'Manipulação', 'Compostura'],
+      Mentais: ['Inteligência', 'Raciocínio', 'Determinação']
+    };
+
+    const SKILLS = {
+      Físicas: ['Atletismo', 'Briga', 'Ofícios', 'Condução', 'Armas de Fogo', 'Armas Brancas', 'Furtividade', 'Segurança', 'Sobrevivência'],
+      Sociais: ['Empatia', 'Etiqueta', 'Intimidação', 'Liderança', 'Performance', 'Persuasão', 'Lábia', 'Manha'],
+      Mentais: ['Acadêmicos', 'Ciências', 'Finanças', 'Investigação', 'Medicina', 'Ocultismo', 'Política', 'Prontidão', 'Tecnologia']
+    };
+
+    const DISCIPLINES = ['Celeridade', 'Potência', 'Dominação', 'Auspícios', 'Fortitude'];
+    const MAGIC_PATHS = ['Proteção', 'Percepção', 'Elementos', 'Influência', 'Vida', 'Vínculos'];
+
+    const DISCIPLINE_POWERS = {
+      'Celeridade': [
+        { lvl: 1, name: 'Reflexos', desc: '+1 dado em esquiva.' },
+        { lvl: 2, name: 'Corrida', desc: 'dobra o deslocamento na cena.' },
+        { lvl: 3, name: 'Ataque múltiplo', desc: 'um ataque extra por turno.' }
+      ],
+      'Potência': [
+        { lvl: 1, name: 'Golpe', desc: '+1 dado em Briga.' },
+        { lvl: 2, name: 'Arremesso', desc: 'levanta e arremessa objetos pesados.' },
+        { lvl: 3, name: 'Impacto', desc: '+2 de dano em ataques corpo a corpo.' }
+      ],
+      'Dominação': [
+        { lvl: 1, name: 'Compulsão', desc: 'olhe nos olhos e dê uma ordem curta; Carisma + Dominação vs Compostura + Determinação.' },
+        { lvl: 2, name: 'Esquecimento', desc: 'apaga uma memória recente.' },
+        { lvl: 3, name: 'Controle', desc: 'controla a ação da vítima por uma cena.' }
+      ],
+      'Auspícios': [
+        { lvl: 1, name: 'Sentidos', desc: 'ouve e vê o que humanos não percebem.' },
+        { lvl: 2, name: 'Leitura', desc: 'sente emoções e intenções.' },
+        { lvl: 3, name: 'Telepatia', desc: 'fala na mente de alguém que esteja por perto.' }
+      ],
+      'Fortitude': [
+        { lvl: 1, name: 'Pele firme', desc: 'reduz dano superficial em 1.' },
+        { lvl: 2, name: 'Resistência', desc: '+2 dados contra dano agravado.' },
+        { lvl: 3, name: 'Inabalável', desc: 'ignora uma consequência de ferimento por cena.' }
+      ]
+    };
+
+    const PATH_POWERS = {
+      'Proteção': [
+        { lvl: 1, name: 'Selo', desc: 'marca uma porta ou objeto; ninguém entra sem quebrar o selo.' },
+        { lvl: 2, name: 'Barreira', desc: 'absorve 2 de dano/cena.' },
+        { lvl: 3, name: 'Círculo', desc: '1 agravado/turno em quem entra.' },
+        { lvl: 4, name: 'Santuário', ritual: true, desc: 'um lugar inteiro fica vedado a sobrenaturais por uma cena.' },
+        { lvl: 5, name: 'Banimento', ritual: true, desc: 'expulsa um espírito ou criatura de um corpo ou lugar.' }
+      ],
+      'Percepção': [
+        { lvl: 1, name: 'Sentir magia', desc: 'percebe encantamentos, maldições e presenças.' },
+        { lvl: 2, name: 'Ler aura', desc: 'vê emoções, intenções e se é sobrenatural.' },
+        { lvl: 3, name: 'Vislumbre', desc: 'vê fragmento do passado ou futuro.' },
+        { lvl: 4, name: 'Vidência', ritual: true, desc: 'vê cena do passado ou futuro com detalhe.' },
+        { lvl: 5, name: 'Verdade', ritual: true, desc: 'descobre se uma afirmação é mentira e o que a pessoa esconde.' }
+      ],
+      'Elementos': [
+        { lvl: 1, name: 'Faísca', desc: 'acende, apaga ou move pequena chama.' },
+        { lvl: 2, name: 'Rajada', desc: '2 superficial à distância.' },
+        { lvl: 3, name: 'Tempestade', desc: '3 agravado em área.' },
+        { lvl: 4, name: 'Invocação', ritual: true, desc: 'traz um elemento em quantidade por uma cena.' },
+        { lvl: 5, name: 'Fúria', ritual: true, desc: '5 agravado em área; Custo garantido.' }
+      ],
+      'Influência': [
+        { lvl: 1, name: 'Sussurro', desc: 'sugere uma ideia à vítima.' },
+        { lvl: 2, name: 'Confusão', desc: 'vítima perde o fio da ação por um turno.' },
+        { lvl: 3, name: 'Comando', desc: 'uma ordem curta se a vítima falhar no teste.' },
+        { lvl: 4, name: 'Apagar', ritual: true, desc: 'apaga uma lembrança recente.' },
+        { lvl: 5, name: 'Dominar', ritual: true, desc: 'controla a vontade por uma cena; Custo garantido.' }
+      ],
+      'Vida': [
+        { lvl: 1, name: 'Diagnóstico', desc: 'sente o que há de errado no corpo.' },
+        { lvl: 2, name: 'Cura', desc: '2 superficial ou 1 agravado c/ Custo.' },
+        { lvl: 3, name: 'Alteração', desc: 'muda o corpo por uma cena.' },
+        { lvl: 4, name: 'Restaurar', ritual: true, desc: 'cura 3 agravado ou condição grave.' },
+        { lvl: 5, name: 'Ressuscitar', ritual: true, desc: 'traz alguém de volta por uma cena com um preço.' }
+      ],
+      'Vínculos': [
+        { lvl: 1, name: 'Sentir espírito', desc: 'percebe fantasmas e mortos por perto.' },
+        { lvl: 2, name: 'Falar com os mortos', desc: 'conversa com um espírito por uma cena.' },
+        { lvl: 3, name: 'Laço', desc: 'liga duas pessoas emocionalmente.' },
+        { lvl: 4, name: 'Chamado', ritual: true, desc: 'convoca um espírito específico.' },
+        { lvl: 5, name: 'Laço Eterno', ritual: true, desc: 'liga duas pessoas até a morte de uma delas.' }
+      ]
+    };
+
+    const POTENCY_TABLE = {
+      1: { surto: '+2 dados', cura: '1', bonus: '+0', despertar: 'nível 1', alimentacao: 'Qualquer fonte serve.' },
+      2: { surto: '+2 dados', cura: '2', bonus: '+1', despertar: 'nível 1', alimentacao: 'Sangue animal/armazenado reduz metade.' },
+      3: { surto: '+3 dados', cura: '2', bonus: '+1', despertar: 'nível 2', alimentacao: 'Sangue animal/armazenado não reduz nada; só humano.' },
+      4: { surto: '+3 dados', cura: '3', bonus: '+3', despertar: 'nível 2', alimentacao: 'Sangue animal/armazenado não reduz nada; só humano.' },
+      5: { surto: '+4 dados', cura: '3', bonus: '+2', despertar: 'nível 3', alimentacao: 'Para baixar a Fome abaixo de 2, precisa de alimentação fatal.' },
+      6: { surto: '+4 dados', cura: '3', bonus: '+3', despertar: 'nível 3', alimentacao: 'Para baixar a Fome abaixo de 2, precisa de alimentação fatal.' },
+      7: { surto: '+5 dados', cura: '3', bonus: '+3', despertar: 'nível 4', alimentacao: 'Para baixar a Fome abaixo de 2, precisa de alimentação fatal.' },
+      8: { surto: '+5 dados', cura: '4', bonus: '+4', despertar: 'nível 4', alimentacao: 'Para baixar a Fome abaixo de 2, precisa de alimentação fatal.' },
+      9: { surto: '+6 dados', cura: '4', bonus: '+4', despertar: 'nível 5', alimentacao: 'Para baixar a Fome abaixo de 3, precisa de alimentação fatal.' },
+      10: { surto: '+6 dados', cura: '5', bonus: '+5', despertar: 'nível 5', alimentacao: 'Para baixar a Fome abaixo de 3, precisa de alimentação fatal.' }
+    };
+
+    const PREDATORS = {
+      'Sanguessuga': { caca: 'Sangue armazenado', teste: 'Raciocínio + Manha' },
+      'Compulsivo': { caca: 'Compulsão e apagar memória', teste: 'Carisma + Dominação' },
+      'Fazendeiro': { caca: 'Sangue animal', teste: 'Raciocínio + Sobrevivência' },
+      'Predador de Vampiros': { caca: 'Sangue de vampiro', teste: 'Força + Briga ou Destreza + Furtividade' },
+      'Sedutor': { caca: 'Atração ou afeto', teste: 'Carisma + Persuasão' },
+      'Emboscador': { caca: 'Surpresa, local isolado', teste: 'Destreza + Furtividade' },
+      'Consensualista': { caca: 'Quem consente', teste: 'Manipulação + Empatia' }
+    };
+
+    const HUNGER_LABELS = ['saciado', 'pouca', 'moderada', 'intensa', 'severa', 'extrema'];
+
+    const SOURCES = {
+      'Ancestral': { origem: 'Linhagem, antepassados, tradição de família.', estilo: 'Ritual lento, palavras antigas, símbolos.', custo: 'Custo sobe mais devagar (1 a cada 2 falhas); sem objeto/fala, -1 dado.' },
+      'Natureza': { origem: 'Terra, plantas, animais, estações.', estilo: 'Gesto e contato: pés no chão, mãos na terra.', custo: 'Custo normal; fora de ambiente natural, -1 dado.' },
+      'Expressão': { origem: 'Arte, música, emoção, voz.', estilo: 'Canto, desenho, dança, grito.', custo: 'Custo normal; silenciada ou impedida de se expressar, não ativa.' },
+      'Sangue': { origem: 'O próprio corpo, dor, sacrifício.', estilo: 'Corte, sangue, marca na pele.', custo: 'Custo normal, mas cada ativação custa 1 de dano superficial.' }
+    };
+
+    const COST_CONSEQUENCES = {
+      0: 'Sem consequências acumuladas.',
+      1: 'Cansaço: -1 dado no próximo teste físico ou mental.',
+      2: 'Sangramento ou dor: 1 de dano superficial.',
+      3: 'Corrupção visível: -2 de força de vontade.',
+      4: '1 de dano agravado e um espírito ou criatura fica atento à bruxa.',
+      5: 'Consequência grave escolhida pelo Narrador.'
+    };
+
+    // ==================== DATABASE (ARRAY DE FICHAS) ====================
+    let characters = [];
+    let currentCharId = null;
+    let state = null;
+    let pendingDeleteId = null;
+
+    function createEmptyCharacter() {
+      const atributos = {};
+      Object.values(ATTRS).flat().forEach(a => atributos[a] = 1);
+      const pericias = {};
+      Object.values(SKILLS).flat().forEach(s => pericias[s] = 0);
+
+      return {
+        id: 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        foto: '',
+        nome: '',
+        idade: '',
+        conceito: '',
+        desejo: '',
+        ambicao: '',
+        humanoNele: '',
+        especie: 'Vampiro',
+        especializacao: '',
+        especializacaoPericia: '',
+        conviccao1: '',
+        conviccao2: '',
+        ancora: '',
+        switchOn: true,
+        inventario: '',
+        atributos,
+        pericias,
+        healthTotal: 4,
+        healthManual: false,
+        healthSup: 0,
+        healthAgg: 0,
+        willpowerTotal: 2,
+        willpowerManual: false,
+        wpSpent: 0,
+        arcaneTotal: 4,
+        arcaneManual: false,
+        arcaneSpent: 0,
+        humanity: 7,
+        vantagens: [],
+        defeitos: [],
+        potencia: 1,
+        fome: 0,
+        predador: '',
+        disciplinasList: [],
+        fontePoder: 'Ancestral',
+        custoAcumulado: 0,
+        caminhosList: []
+      };
+    }
+
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        characters = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(characters)) characters = [];
+      } catch (e) {
+        characters = [];
+      }
+    }
+
+    function serializeCharacterRow(char) {
+      return {
+        id: char.id,
+        name: char.nome || 'Sem Nome',
+        species: char.especie || 'Vampiro',
+        concept: char.conceito || '',
+        photo: char.foto || '',
+        data: char,
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    async function upsertCharacterCloud(char) {
+      if (!supabaseReady || !supabaseClient || !char) return false;
+      const { error } = await supabaseClient
+        .from('characters')
+        .upsert(serializeCharacterRow(char));
+      if (error) {
+        console.warn('Supabase UPSERT erro:', error.message);
+        return false;
+      }
+      return true;
+    }
+
+    async function deleteCharacterCloud(id) {
+      if (!supabaseReady || !supabaseClient || !id) return false;
+      const { error } = await supabaseClient
+        .from('characters')
+        .delete()
+        .eq('id', id);
+      if (error) {
+        console.warn('Supabase DELETE erro:', error.message);
+        return false;
+      }
+      return true;
+    }
+
+    async function fetchAllCharactersCloud() {
+      if (!supabaseReady || !supabaseClient) return null;
+      const { data, error } = await supabaseClient
+        .from('characters')
+        .select('*')
+        .order('updated_at', { ascending: false });
+      if (error) {
+        console.warn('Supabase SELECT erro:', error.message);
+        return null;
+      }
+      return (data || []).map(row => {
+        const base = createEmptyCharacter();
+        const payload = (row && typeof row.data === 'object' && row.data) ? row.data : {};
+        return Object.assign(base, payload, {
+          id: row.id,
+          nome: row.name || payload.nome || '',
+          especie: row.species || payload.especie || 'Vampiro',
+          conceito: row.concept || payload.conceito || '',
+          foto: row.photo || payload.foto || ''
+        });
+      });
+    }
+
+    function persistDatabase(targetChar = null, immediate = false) {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(characters));
+        const el = document.getElementById('saveStatus');
+        const charToSync = targetChar || state;
+        const sync = async () => {
+          if (!supabaseReady || !charToSync) return;
+          const ok = await upsertCharacterCloud(charToSync);
+          const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          if (el) el.textContent = (ok ? 'Nuvem • ' : 'Local • ') + hora;
+        };
+        clearTimeout(syncTimer);
+        if (immediate) sync();
+        else syncTimer = setTimeout(sync, 450);
+      } catch (e) {
+        console.warn('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    function saveCurrentCharacter() {
+      if (!state || !currentCharId) return;
+      const idx = characters.findIndex(c => c.id === currentCharId);
+      if (idx !== -1) characters[idx] = state;
+      else characters.push(state);
+      document.getElementById('headerCharName').textContent = state.nome || 'Sem Nome';
+      persistDatabase(state);
+    }
+
+    // ==================== HUB / GALERIA ====================
+    function getDefaultAvatarSVG(species) {
+      const color = species === 'Vampiro' ? '#9e1b32' : species === 'Bruxa(o)' ? '#7b3fa0' : '#c9a684';
+      const icon = species === 'Vampiro' ? '🧛' : species === 'Bruxa(o)' ? '🔮' : '🗡️';
+      return `<div class="w-full h-full flex flex-col items-center justify-center bg-[#0e0b10]" style="background-image: radial-gradient(circle, ${color}30, transparent 70%);">
+        <span class="text-4xl">${icon}</span>
+      </div>`;
+    }
+
+    function renderHub() {
+      const grid = document.getElementById('hubGrid');
+      const countLabel = document.getElementById('hubCountLabel');
+      countLabel.textContent = `${characters.length} ${characters.length === 1 ? 'personagem salvo' : 'personagens salvos'} localmente no navegador.`;
+      grid.innerHTML = '';
+
+      if (!characters.length) {
+        grid.innerHTML = `
+          <div class="col-span-full card p-10 text-center space-y-4">
+            <p class="font-title text-lg text-[#e6d5c3]">Nenhuma ficha criada ainda</p>
+            <p class="text-xs text-[#9f948d]">Clique em <strong>"+ Nova Ficha"</strong> para criar seu primeiro personagem ou importe um arquivo JSON.</p>
+            <button onclick="createNewCharacter()" class="px-5 py-2.5 rounded-lg bg-[#9e1b32] hover:bg-[#b5223d] text-white font-title font-bold text-sm transition">
+              + Criar Primeira Ficha
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      characters.forEach(char => {
+        const badgeColor = char.especie === 'Vampiro'
+          ? 'bg-[#9e1b32]/30 border-[#9e1b32] text-[#fecdd3]'
+          : char.especie === 'Bruxa(o)'
+          ? 'bg-[#7b3fa0]/30 border-[#7b3fa0] text-[#e9d5ff]'
+          : 'bg-[#c9a684]/20 border-[#c9a684] text-[#e6d5c3]';
+
+        const card = document.createElement('div');
+        card.className = 'card hub-card overflow-hidden flex flex-col cursor-pointer';
+        card.onclick = () => openCharacter(char.id);
+
+        const photoHtml = char.foto
+          ? `<img src="${char.foto}" alt="${char.nome || 'Personagem'}" class="w-full h-full object-cover" />`
+          : getDefaultAvatarSVG(char.especie);
+
+        card.innerHTML = `
+          <div class="h-44 w-full overflow-hidden border-b border-[#322830] relative">
+            ${photoHtml}
+            <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border backdrop-blur-sm ${badgeColor}">
+              ${char.especie || 'Humano'}
+            </span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-title text-base font-bold text-[#efe9e4] truncate">${char.nome || 'Sem Nome'}</h3>
+              <p class="text-[11px] text-[#9f948d] truncate">${char.conceito || 'Sem conceito definido'}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-[#322830]" onclick="event.stopPropagation()">
+              <button onclick="openCharacter('${char.id}')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#211a22] border border-[#6e5849] hover:border-[#c9a684] text-[#efe9e4] transition">
+                Abrir
+              </button>
+              <button onclick="duplicateCharacter('${char.id}')" class="px-2.5 py-1.5 rounded-lg text-xs border border-[#322830] hover:border-[#c9a684] text-[#d6ccc5]" title="Duplicar">
+                📋
+              </button>
+              <button onclick="askDeleteCharacter('${char.id}')" class="px-2.5 py-1.5 rounded-lg text-xs border border-[#5c1d27] hover:bg-[#3a161f] text-rose-300" title="Excluir">
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function createNewCharacter() {
+      const char = createEmptyCharacter();
+      characters.unshift(char);
+      persistDatabase(char, true);
+      openCharacter(char.id);
+    }
+
+    function openCharacter(id) {
+      const found = characters.find(c => c.id === id);
+      if (!found) return;
+      currentCharId = id;
+      state = Object.assign(createEmptyCharacter(), found);
+      document.getElementById('hubView').classList.add('hidden');
+      document.getElementById('sheetView').classList.remove('hidden');
+      initSheetUI();
+      switchTab('geral');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToHub() {
+      saveCurrentCharacter();
+      currentCharId = null;
+      state = null;
+      document.getElementById('sheetView').classList.add('hidden');
+      document.getElementById('hubView').classList.remove('hidden');
+      renderHub();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function duplicateCharacter(id) {
+      const found = characters.find(c => c.id === id);
+      if (!found) return;
+      const copy = JSON.parse(JSON.stringify(found));
+      copy.id = 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      copy.nome = (copy.nome || 'Sem Nome') + ' (Cópia)';
+      characters.unshift(copy);
+      persistDatabase(copy, true);
+      renderHub();
+    }
+
+    function askDeleteCharacter(id) {
+      const found = characters.find(c => c.id === id);
+      if (!found) return;
+      pendingDeleteId = id;
+      document.getElementById('deleteModalText').textContent = `Tem certeza que deseja excluir a ficha "${found.nome || 'Sem Nome'}"?`;
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('deleteModal').classList.add('hidden');
+    }
+
+    async function confirmDeleteCharacter() {
+      if (!pendingDeleteId) return;
+      const delId = pendingDeleteId;
+      characters = characters.filter(c => c.id !== delId);
+      localStorage.setItem(DB_KEY, JSON.stringify(characters));
+      await deleteCharacterCloud(delId);
+      closeDeleteModal();
+      renderHub();
+      showToast('Ficha excluída.');
+    }
+
+    // ==================== FOTO DE PERFIL ====================
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file || !state) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.foto = e.target.result;
+        renderSheetPhoto();
+        saveCurrentCharacter();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto() {
+      if (!state) return;
+      state.foto = '';
+      renderSheetPhoto();
+      saveCurrentCharacter();
+    }
+
+    function renderSheetPhoto() {
+      const box = document.getElementById('sheetPhotoPreview');
+      if (state.foto) {
+        box.innerHTML = `<img src="${state.foto}" alt="Foto do personagem" class="w-full h-full object-cover" />`;
+      } else {
+        box.innerHTML = getDefaultAvatarSVG(state.especie);
+      }
+    }
+
+    // ==================== INICIALIZAÇÃO DA FICHA ====================
+    function initSheetUI() {
+      document.getElementById('headerCharName').textContent = state.nome || 'Sem Nome';
+
+      document.querySelectorAll('[data-field]').forEach(el => {
+        const key = el.getAttribute('data-field');
+        el.value = state[key] || '';
+        el.oninput = () => {
+          state[key] = el.value;
+          saveCurrentCharacter();
+        };
+      });
+
+      const radio = document.querySelector(`input[name="especie"][value="${state.especie}"]`);
+      if (radio) radio.checked = true;
+      updateSpeciesTabHighlight();
+
+      document.getElementById('switchOnInput').checked = !!state.switchOn;
+      document.getElementById('predatorSelect').value = state.predador || '';
+
+      renderSheetPhoto();
+      renderAttributes();
+      renderSkills();
+      renderHealth();
+      renderWillpower();
+      renderArcane();
+      renderHumanity();
+      renderTraits();
+      renderPotency();
+      renderHunger();
+      renderPredatorInfo();
+      renderDisciplines();
+      renderSourcePower();
+      renderCost();
+      renderPaths();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'active-vamp', 'active-witch');
+        if (btn.dataset.tab === tab) {
+          if (tab === 'vampiro') btn.classList.add('active-vamp');
+          else if (tab === 'bruxa') btn.classList.add('active-witch');
+          else btn.classList.add('active');
+        }
+      });
+      document.querySelectorAll('.tab-section').forEach(sec => {
+        if (tab === 'tudo') sec.classList.remove('hidden');
+        else sec.classList.toggle('hidden', sec.id !== 'sec-' + tab);
+      });
+    }
+
+    function setSpecies(species) {
+      state.especie = species;
+      renderSheetPhoto();
+      updateSpeciesTabHighlight();
+      saveCurrentCharacter();
+    }
+
+    function updateSpeciesTabHighlight() {
+      document.getElementById('tabBtnVampiro').classList.toggle('border-[#9e1b32]', state.especie === 'Vampiro');
+      document.getElementById('tabBtnBruxa').classList.toggle('border-[#7b3fa0]', state.especie === 'Bruxa(o)');
+    }
+
+    function createDots(value, max, colorClass, onClick, allowZero = true) {
+      const wrap = document.createElement('div');
+      wrap.className = 'flex items-center gap-1.5';
+      for (let i = 1; i <= max; i++) {
+        const dot = document.createElement('span');
+        dot.className = `dot ${colorClass} ${i <= value ? 'filled' : ''}`;
+        dot.title = `Nível ${i}`;
+        dot.addEventListener('click', () => {
+          const next = (allowZero && value === i) ? i - 1 : i;
+          onClick(next);
+        });
+        wrap.appendChild(dot);
+      }
+      return wrap;
+    }
+
+    // ATRIBUTOS
+    function renderAttributes() {
+      const container = document.getElementById('attributesContainer');
+      container.innerHTML = '';
+      Object.entries(ATTRS).forEach(([group, list]) => {
+        const col = document.createElement('div');
+        col.className = 'space-y-2.5';
+        col.innerHTML = `<h3 class="font-title text-xs uppercase tracking-widest text-[#c9a684] border-b border-[#322830] pb-1">${group}</h3>`;
+        list.forEach(attr => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 text-sm';
+          const label = document.createElement('span');
+          label.textContent = attr;
+          row.appendChild(label);
+          row.appendChild(createDots(state.atributos[attr] || 1, 5, '', val => {
+            state.atributos[attr] = Math.max(1, val);
+            if (!state.healthManual && attr === 'Vigor') {
+              state.healthTotal = state.atributos['Vigor'] + 3;
+              state.healthSup = Math.min(state.healthSup, state.healthTotal);
+              state.healthAgg = Math.min(state.healthAgg, state.healthTotal);
+              renderHealth();
+            }
+            if (!state.willpowerManual && (attr === 'Compostura' || attr === 'Determinação')) {
+              state.willpowerTotal = (state.atributos['Compostura'] || 1) + (state.atributos['Determinação'] || 1);
+              state.wpSpent = Math.min(state.wpSpent, state.willpowerTotal);
+              renderWillpower();
+            }
+            if (!state.arcaneManual && attr === 'Determinação') {
+              state.arcaneTotal = 3 + (state.atributos['Determinação'] || 1);
+              state.arcaneSpent = Math.min(state.arcaneSpent, state.arcaneTotal);
+              renderArcane();
+            }
+            renderAttributes();
+            updateRollPoolPreview();
+            saveCurrentCharacter();
+          }, false));
+          col.appendChild(row);
+        });
+        container.appendChild(col);
+      });
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      Object.values(state.atributos).forEach(v => counts[v] = (counts[v] || 0) + 1);
+      document.getElementById('attrDistIndicator').innerHTML =
+        `Atual: <strong>${counts[4]}&times;4, ${counts[3]}&times;3, ${counts[2]}&times;2, ${counts[1]}&times;1</strong> ${counts[5] ? `, ${counts[5]}&times;5` : ''} <span class="text-[#776c65]">(Criação: 1&times;4, 3&times;3, 4&times;2, 1&times;1)</span>`;
+    }
+
+    // PERÍCIAS
+    function renderSkills() {
+      const container = document.getElementById('skillsContainer');
+      container.innerHTML = '';
+      Object.entries(SKILLS).forEach(([group, list]) => {
+        const col = document.createElement('div');
+        col.className = 'space-y-2';
+        col.innerHTML = `<h3 class="font-title text-xs uppercase tracking-widest text-[#c9a684] border-b border-[#322830] pb-1">${group}</h3>`;
+        list.forEach(skill => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 text-sm';
+          const label = document.createElement('span');
+          label.textContent = skill;
+          row.appendChild(label);
+          row.appendChild(createDots(state.pericias[skill] || 0, 5, '', val => {
+            state.pericias[skill] = val;
+            renderSkills();
+            updateRollPoolPreview();
+            saveCurrentCharacter();
+          }, true));
+          col.appendChild(row);
+        });
+        container.appendChild(col);
+      });
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      Object.values(state.pericias).forEach(v => { if (v > 0) counts[v] = (counts[v] || 0) + 1; });
+      document.getElementById('skillDistIndicator').innerHTML =
+        `Atual: <strong>${counts[3]}&times;3, ${counts[2]}&times;2, ${counts[1]}&times;1</strong> <span class="text-[#776c65]">(Criação: 3&times;3, 5&times;2, 7&times;1)</span>`;
+    }
+
+    // VITALIDADE
+    function recalcHealth() {
+      state.healthManual = false;
+      state.healthTotal = (state.atributos['Vigor'] || 1) + 3;
+      state.healthSup = Math.min(state.healthSup, state.healthTotal);
+      state.healthAgg = Math.min(state.healthAgg, state.healthTotal);
+      renderHealth();
+      saveCurrentCharacter();
+    }
+    function onHealthTotalChange(val) {
+      const n = Math.max(1, Math.min(30, parseInt(val) || 1));
+      state.healthManual = true;
+      state.healthTotal = n;
+      state.healthSup = Math.min(state.healthSup, n);
+      state.healthAgg = Math.min(state.healthAgg, n);
+      renderHealth();
+      saveCurrentCharacter();
+    }
+    function renderHealth() {
+      const n = Math.max(1, parseInt(state.healthTotal) || 1);
+      document.getElementById('healthTotalInput').value = n;
+      document.getElementById('healthSupCount').textContent = `${state.healthSup} / ${n}`;
+      document.getElementById('healthAggCount').textContent = `${state.healthAgg} / ${n}`;
+      const supWrap = document.getElementById('healthSupTrack');
+      const aggWrap = document.getElementById('healthAggTrack');
+      supWrap.innerHTML = '';
+      aggWrap.innerHTML = '';
+      for (let i = 1; i <= n; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const checked = i <= state.healthSup;
+        b.className = `track-box superficial ${checked ? 'checked' : ''}`;
+        b.textContent = checked ? '/' : '';
+        b.onclick = () => { state.healthSup = (state.healthSup === i) ? i - 1 : i; renderHealth(); saveCurrentCharacter(); };
+        supWrap.appendChild(b);
+      }
+      for (let i = 1; i <= n; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const checked = i <= state.healthAgg;
+        b.className = `track-box aggravated ${checked ? 'checked' : ''}`;
+        b.textContent = checked ? '✕' : '';
+        b.onclick = () => { state.healthAgg = (state.healthAgg === i) ? i - 1 : i; renderHealth(); saveCurrentCharacter(); };
+        aggWrap.appendChild(b);
+      }
+      document.getElementById('healthSupAlert').classList.toggle('hidden', state.healthSup < n);
+      document.getElementById('healthAggAlert').classList.toggle('hidden', state.healthAgg < n);
+    }
+
+    // FORÇA DE VONTADE (1 trilha única)
+    function recalcWillpower() {
+      state.willpowerManual = false;
+      state.willpowerTotal = (state.atributos['Compostura'] || 1) + (state.atributos['Determinação'] || 1);
+      state.wpSpent = Math.min(state.wpSpent || 0, state.willpowerTotal);
+      renderWillpower();
+      saveCurrentCharacter();
+    }
+    function onWillpowerTotalChange(val) {
+      const n = Math.max(1, Math.min(20, parseInt(val) || 1));
+      state.willpowerManual = true;
+      state.willpowerTotal = n;
+      state.wpSpent = Math.min(state.wpSpent || 0, n);
+      renderWillpower();
+      saveCurrentCharacter();
+    }
+    function renderWillpower() {
+      const n = Math.max(1, parseInt(state.willpowerTotal) || 1);
+      const spent = Math.min(state.wpSpent || 0, n);
+      document.getElementById('willpowerTotalInput').value = n;
+      document.getElementById('wpCount').textContent = `${spent} / ${n}`;
+      const wrap = document.getElementById('wpTrack');
+      wrap.innerHTML = '';
+      for (let i = 1; i <= n; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const checked = i <= spent;
+        b.className = `track-box willpower ${checked ? 'checked' : ''}`;
+        b.textContent = checked ? '✕' : '';
+        b.onclick = () => { state.wpSpent = (spent === i) ? i - 1 : i; renderWillpower(); saveCurrentCharacter(); };
+        wrap.appendChild(b);
+      }
+    }
+
+    // RESERVA ARCANA
+    function recalcArcane() {
+      state.arcaneManual = false;
+      state.arcaneTotal = 3 + (state.atributos['Determinação'] || 1);
+      state.arcaneSpent = Math.min(state.arcaneSpent || 0, state.arcaneTotal);
+      renderArcane();
+      saveCurrentCharacter();
+    }
+    function onArcaneTotalChange(val) {
+      const n = Math.max(1, Math.min(20, parseInt(val) || 1));
+      state.arcaneManual = true;
+      state.arcaneTotal = n;
+      state.arcaneSpent = Math.min(state.arcaneSpent || 0, n);
+      renderArcane();
+      saveCurrentCharacter();
+    }
+    function renderArcane() {
+      const n = Math.max(1, parseInt(state.arcaneTotal) || 1);
+      const spent = Math.min(state.arcaneSpent || 0, n);
+      document.getElementById('arcaneTotalInput').value = n;
+      document.getElementById('arcaneCount').textContent = `${spent} / ${n}`;
+      const wrap = document.getElementById('arcaneTrack');
+      wrap.innerHTML = '';
+      for (let i = 1; i <= n; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const checked = i <= spent;
+        b.className = `track-box arcane ${checked ? 'checked' : ''}`;
+        b.textContent = checked ? '✦' : '';
+        b.onclick = () => { state.arcaneSpent = (spent === i) ? i - 1 : i; renderArcane(); saveCurrentCharacter(); };
+        wrap.appendChild(b);
+      }
+    }
+
+    // HUMANIDADE
+    function renderHumanity() {
+      document.getElementById('humanityValueLabel').textContent = `${state.humanity} / 10`;
+      const wrap = document.getElementById('humanityTrack');
+      wrap.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const checked = i <= state.humanity;
+        b.className = `track-box humanity ${checked ? 'checked' : ''}`;
+        b.textContent = checked ? '•' : '';
+        b.onclick = () => { state.humanity = (state.humanity === i) ? i - 1 : i; renderHumanity(); saveCurrentCharacter(); };
+        wrap.appendChild(b);
+      }
+    }
+    function updateSwitchOn(checked) { state.switchOn = checked; saveCurrentCharacter(); }
+
+    // VANTAGENS & DEFEITOS
+    function addTrait(listName) {
+      if (listName === 'vantagens') state.vantagens.push({ tipo: 'Recursos', nivel: 1 });
+      else state.defeitos.push({ tipo: '', nivel: 1, desc: '' });
+      renderTraits();
+      saveCurrentCharacter();
+    }
+    function removeTrait(listName, idx) {
+      state[listName].splice(idx, 1);
+      renderTraits();
+      saveCurrentCharacter();
+    }
+    function renderTraits() {
+      const vContainer = document.getElementById('vantagensList');
+      vContainer.innerHTML = '';
+      if (!state.vantagens.length) {
+        vContainer.innerHTML = `<p class="text-xs text-[#776c65] italic">Nenhuma vantagem adicionada.</p>`;
+      } else {
+        state.vantagens.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-2.5 rounded-lg bg-[#0e0b10] border border-[#322830] space-y-1.5';
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+
+          const selTipo = document.createElement('select');
+          selTipo.className = 'input-gothic flex-1 px-2.5 py-1.5 text-xs font-semibold';
+          selTipo.innerHTML = `<option value="">Selecione...</option>` +
+            Object.keys(VANTAGENS_TABLE).map(v => `<option value="${v}" ${item.tipo === v ? 'selected' : ''}>${v}</option>`).join('');
+          selTipo.onchange = () => { state.vantagens[idx].tipo = selTipo.value; renderTraits(); saveCurrentCharacter(); };
+
+          const selNivel = document.createElement('select');
+          selNivel.className = 'input-gothic px-2 py-1.5 text-xs font-semibold';
+          [1, 2, 3].forEach(n => {
+            const opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = `Nv ${n}`;
+            if (parseInt(item.nivel) === n) opt.selected = true;
+            selNivel.appendChild(opt);
+          });
+          selNivel.onchange = () => { state.vantagens[idx].nivel = parseInt(selNivel.value); renderTraits(); saveCurrentCharacter(); };
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'no-print text-xs px-2 py-1 text-[#9f948d] hover:text-rose-300';
+          del.textContent = '✕';
+          del.onclick = () => removeTrait('vantagens', idx);
+
+          row.appendChild(selTipo);
+          row.appendChild(selNivel);
+          row.appendChild(del);
+          card.appendChild(row);
+
+          const info = VANTAGENS_TABLE[item.tipo];
+          if (info) {
+            const lvl = parseInt(item.nivel) || 1;
+            const desc = document.createElement('div');
+            desc.className = 'text-[11px] leading-snug text-[#dcd2cb] pt-1.5 border-t border-[#322830]/70';
+            desc.innerHTML = `<span class="text-emerald-300 font-semibold">${info.base}</span> Nível ${lvl}: ${info.niveis[lvl]}`;
+            card.appendChild(desc);
+          }
+          vContainer.appendChild(card);
+        });
+      }
+
+      const dContainer = document.getElementById('defeitosList');
+      dContainer.innerHTML = '';
+      if (!state.defeitos.length) {
+        dContainer.innerHTML = `<p class="text-xs text-[#776c65] italic">Nenhum defeito adicionado.</p>`;
+      } else {
+        state.defeitos.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-2.5 rounded-lg bg-[#0e0b10] border border-[#322830] space-y-1.5';
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'input-gothic flex-1 px-2.5 py-1.5 text-xs';
+          input.placeholder = 'Ex: Inimigo, Segredo, Dívida...';
+          input.value = item.tipo || '';
+          input.oninput = () => { state.defeitos[idx].tipo = input.value; saveCurrentCharacter(); };
+
+          const sel = document.createElement('select');
+          sel.className = 'input-gothic px-2 py-1.5 text-xs font-semibold';
+          [1, 2, 3].forEach(n => {
+            const opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = `Nv ${n}`;
+            if (parseInt(item.nivel) === n) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.onchange = () => { state.defeitos[idx].nivel = parseInt(sel.value); updateTraitCounter(); saveCurrentCharacter(); };
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'no-print text-xs px-2 py-1 text-[#9f948d] hover:text-rose-300';
+          del.textContent = '✕';
+          del.onclick = () => removeTrait('defeitos', idx);
+
+          row.appendChild(input);
+          row.appendChild(sel);
+          row.appendChild(del);
+          card.appendChild(row);
+
+          const descInput = document.createElement('input');
+          descInput.type = 'text';
+          descInput.className = 'input-gothic w-full px-2.5 py-1 text-[11px]';
+          descInput.placeholder = 'Observação do defeito...';
+          descInput.value = item.desc || '';
+          descInput.oninput = () => { state.defeitos[idx].desc = descInput.value; saveCurrentCharacter(); };
+          card.appendChild(descInput);
+          dContainer.appendChild(card);
+        });
+      }
+      updateTraitCounter();
+    }
+    function updateTraitCounter() {
+      const vPts = state.vantagens.reduce((acc, i) => acc + (parseInt(i.nivel) || 0), 0);
+      const dPts = state.defeitos.reduce((acc, i) => acc + (parseInt(i.nivel) || 0), 0);
+      const limite = 7 + Math.max(0, dPts);
+      document.getElementById('meritCounter').innerHTML =
+        `Vantagens: <strong class="${vPts > limite ? 'text-rose-300' : 'text-emerald-300'}">${vPts}/${limite}</strong> &bull; Defeitos: <strong class="text-rose-300">${dPts}/2+</strong>`;
+    }
+
+    // POTÊNCIA, FOME & PREDADOR
+    function renderPotency() {
+      const p = state.potencia || 1;
+      document.getElementById('potencyLevelBadge').textContent = `Nível ${p}`;
+      const wrap = document.getElementById('potencyTrack');
+      wrap.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `dot crimson ${i <= p ? 'filled' : ''}`;
+        b.onclick = () => { state.potencia = i; renderPotency(); saveCurrentCharacter(); };
+        wrap.appendChild(b);
+      }
+      const info = POTENCY_TABLE[p];
+      document.getElementById('potencyStats').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-[#0e0b10] border border-[#322830]"><span class="block text-[#9f948d]">Surto de Sangue</span><strong class="text-[#efe9e4]">${info.surto}</strong></div>
+        <div class="p-2.5 rounded-lg bg-[#0e0b10] border border-[#322830]"><span class="block text-[#9f948d]">Cura por Despertar</span><strong class="text-[#efe9e4]">${info.cura}</strong></div>
+        <div class="p-2.5 rounded-lg bg-[#0e0b10] border border-[#322830]"><span class="block text-[#9f948d]">Bônus em Disciplina</span><strong class="text-[#efe9e4]">${info.bonus}</strong></div>
+        <div class="p-2.5 rounded-lg bg-[#0e0b10] border border-[#322830]"><span class="block text-[#9f948d]">Repetir Despertar até</span><strong class="text-[#efe9e4]">${info.despertar}</strong></div>
+      `;
+      document.getElementById('potencyFeedingRule').innerHTML = `<strong class="text-[#fecdd3]">Alimentação:</strong> ${info.alimentacao}`;
+    }
+
+    function renderHunger() {
+      const f = state.fome || 0;
+      document.getElementById('hungerLabel').textContent = `${f} — ${HUNGER_LABELS[f]}`;
+      const wrap = document.getElementById('hungerTrack');
+      wrap.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `track-box hunger ${i <= f ? 'checked' : ''}`;
+        b.textContent = i <= f ? '♦' : '';
+        b.onclick = () => { state.fome = (state.fome === i) ? i - 1 : i; renderHunger(); saveCurrentCharacter(); };
+        wrap.appendChild(b);
+      }
+    }
+
+    function onPredatorChange(val) { state.predador = val; renderPredatorInfo(); saveCurrentCharacter(); }
+    function renderPredatorInfo() {
+      const box = document.getElementById('predatorInfo');
+      const info = PREDATORS[state.predador];
+      box.innerHTML = info
+        ? `<strong class="text-[#efe9e4]">Como caça:</strong> ${info.caca}<br><strong class="text-[#fecdd3]">Teste:</strong> ${info.teste} (+2 dados)`
+        : 'Escolha um Tipo de Predador para ver como caça e o teste utilizado.';
+    }
+
+    // DISCIPLINAS
+    function addDisciplineRow() {
+      state.disciplinasList.push({ nome: '', nivel: 1 });
+      renderDisciplines();
+      saveCurrentCharacter();
+    }
+    function removeDisciplineRow(idx) {
+      state.disciplinasList.splice(idx, 1);
+      renderDisciplines();
+      saveCurrentCharacter();
+    }
+    function renderDisciplines() {
+      const wrap = document.getElementById('disciplinesList');
+      wrap.innerHTML = '';
+      if (!state.disciplinasList.length) {
+        wrap.innerHTML = `<p class="text-xs text-[#776c65] italic">Nenhuma disciplina adicionada.</p>`;
+        return;
+      }
+      state.disciplinasList.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-lg bg-[#0e0b10] border border-[#322830] space-y-2';
+        const header = document.createElement('div');
+        header.className = 'flex flex-wrap items-center gap-2';
+
+        const selName = document.createElement('select');
+        selName.className = 'input-gothic flex-1 min-w-[160px] px-2.5 py-1.5 text-sm font-semibold';
+        selName.innerHTML = `<option value="">Selecione...</option>` +
+          DISCIPLINES.map(d => `<option value="${d}" ${item.nome === d ? 'selected' : ''}>${d}</option>`).join('');
+        selName.onchange = () => { state.disciplinasList[idx].nome = selName.value; renderDisciplines(); saveCurrentCharacter(); };
+
+        const selLvl = document.createElement('select');
+        selLvl.className = 'input-gothic px-2.5 py-1.5 text-sm font-semibold';
+        [1, 2, 3, 4, 5].forEach(n => {
+          const opt = document.createElement('option');
+          opt.value = n;
+          opt.textContent = `Nível ${n}`;
+          if (parseInt(item.nivel) === n) opt.selected = true;
+          selLvl.appendChild(opt);
+        });
+        selLvl.onchange = () => { state.disciplinasList[idx].nivel = parseInt(selLvl.value); renderDisciplines(); saveCurrentCharacter(); };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'no-print text-xs px-2 py-1.5 text-[#9f948d] hover:text-rose-300';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => removeDisciplineRow(idx);
+
+        header.appendChild(selName);
+        header.appendChild(selLvl);
+        header.appendChild(delBtn);
+        card.appendChild(header);
+
+        const lvl = parseInt(item.nivel) || 1;
+        if (item.nome && DISCIPLINE_POWERS[item.nome]) {
+          const pwWrap = document.createElement('div');
+          pwWrap.className = 'pt-2 border-t border-[#322830]/80 space-y-1.5';
+          DISCIPLINE_POWERS[item.nome].filter(p => p.lvl <= lvl).forEach(p => {
+            const pEl = document.createElement('div');
+            pEl.className = 'text-xs leading-snug text-[#dcd2cb]';
+            pEl.innerHTML = `<span class="font-semibold text-[#fecdd3]">${p.lvl}. ${p.name}:</span> ${p.desc}`;
+            pwWrap.appendChild(pEl);
+          });
+          if (lvl >= 4) {
+            const note = document.createElement('div');
+            note.className = 'text-[11px] italic text-[#9f948d] pt-1 border-t border-[#322830]/50';
+            note.textContent = 'Nível a critério do Narrador.';
+            pwWrap.appendChild(note);
+          }
+          card.appendChild(pwWrap);
+        }
+        wrap.appendChild(card);
+      });
+    }
+
+    // BRUXA: FONTE & CUSTO
+    function renderSourcePower() {
+      const btnWrap = document.getElementById('sourcePowerButtons');
+      btnWrap.innerHTML = '';
+      Object.keys(SOURCES).forEach(src => {
+        const active = state.fontePoder === src;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3 py-2 rounded-lg text-xs font-semibold border transition ${
+          active ? 'bg-[#7b3fa0] border-[#d6bcfa] text-white shadow' : 'bg-[#0e0b10] border-[#322830] text-[#9f948d] hover:text-white'
+        }`;
+        btn.textContent = src;
+        btn.onclick = () => { state.fontePoder = src; renderSourcePower(); saveCurrentCharacter(); };
+        btnWrap.appendChild(btn);
+      });
+      const info = SOURCES[state.fontePoder];
+      document.getElementById('sourcePowerInfo').innerHTML = info
+        ? `<strong class="text-[#e9d5ff]">Origem:</strong> ${info.origem}<br><strong class="text-[#e9d5ff]">Estilo:</strong> ${info.estilo}<br><strong class="text-[#e9d5ff]">Custo:</strong> ${info.custo}`
+        : '';
+    }
+
+    function renderCost() {
+      const c = state.custoAcumulado || 0;
+      document.getElementById('costLabel').textContent = `Custo: ${c >= 5 ? '5+' : c}`;
+      const wrap = document.getElementById('costTrack');
+      wrap.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `track-box cost ${i <= c ? 'checked' : ''}`;
+        b.textContent = i === 5 ? '5+' : i;
+        b.onclick = () => { state.custoAcumulado = (state.custoAcumulado === i) ? i - 1 : i; renderCost(); saveCurrentCharacter(); };
+        wrap.appendChild(b);
+      }
+      document.getElementById('costInfo').textContent = COST_CONSEQUENCES[Math.min(5, c)];
+    }
+
+    // CAMINHOS MÁGICOS
+    function addPathRow() {
+      state.caminhosList.push({ nome: '', nivel: 1 });
+      renderPaths();
+      saveCurrentCharacter();
+    }
+    function removePathRow(idx) {
+      state.caminhosList.splice(idx, 1);
+      renderPaths();
+      saveCurrentCharacter();
+    }
+    function renderPaths() {
+      const wrap = document.getElementById('pathsList');
+      wrap.innerHTML = '';
+      if (!state.caminhosList.length) {
+        wrap.innerHTML = `<p class="text-xs text-[#776c65] italic">Nenhum caminho mágico adicionado.</p>`;
+        return;
+      }
+      state.caminhosList.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-lg bg-[#0e0b10] border border-[#322830] space-y-2';
+        const header = document.createElement('div');
+        header.className = 'flex flex-wrap items-center gap-2';
+
+        const selName = document.createElement('select');
+        selName.className = 'input-gothic flex-1 min-w-[160px] px-2.5 py-1.5 text-sm font-semibold';
+        selName.innerHTML = `<option value="">Selecione...</option>` +
+          MAGIC_PATHS.map(p => `<option value="${p}" ${item.nome === p ? 'selected' : ''}>${p}</option>`).join('');
+        selName.onchange = () => { state.caminhosList[idx].nome = selName.value; renderPaths(); saveCurrentCharacter(); };
+
+        const selLvl = document.createElement('select');
+        selLvl.className = 'input-gothic px-2.5 py-1.5 text-sm font-semibold';
+        [1, 2, 3, 4, 5].forEach(n => {
+          const opt = document.createElement('option');
+          opt.value = n;
+          opt.textContent = `Nível ${n}`;
+          if (parseInt(item.nivel) === n) opt.selected = true;
+          selLvl.appendChild(opt);
+        });
+        selLvl.onchange = () => { state.caminhosList[idx].nivel = parseInt(selLvl.value); renderPaths(); saveCurrentCharacter(); };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'no-print text-xs px-2 py-1.5 text-[#9f948d] hover:text-rose-300';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => removePathRow(idx);
+
+        header.appendChild(selName);
+        header.appendChild(selLvl);
+        header.appendChild(delBtn);
+        card.appendChild(header);
+
+        const lvl = parseInt(item.nivel) || 1;
+        if (item.nome && PATH_POWERS[item.nome]) {
+          const pwWrap = document.createElement('div');
+          pwWrap.className = 'pt-2 border-t border-[#322830]/80 space-y-1.5';
+          PATH_POWERS[item.nome].filter(pw => pw.lvl <= lvl).forEach(pw => {
+            const pEl = document.createElement('div');
+            pEl.className = 'text-xs leading-snug text-[#dcd2cb]';
+            const ritualBadge = pw.ritual
+              ? ` <span class="inline-block px-1.5 py-0.5 rounded bg-purple-950 border border-purple-700 text-purple-200 text-[10px] font-semibold uppercase tracking-wide">Ritual</span>`
+              : '';
+            pEl.innerHTML = `<span class="font-semibold text-[#d6bcfa]">${pw.lvl}. ${pw.name}</span>${ritualBadge}: ${pw.desc}`;
+            pwWrap.appendChild(pEl);
+          });
+          card.appendChild(pwWrap);
+        }
+        wrap.appendChild(card);
+      });
+    }
+
+    // ROLADOR DE DADOS V5
+    function populateRollerSelects() {
+      document.getElementById('rollAttr').innerHTML = `<option value="">-- Nenhum --</option>` +
+        Object.values(ATTRS).flat().map(a => `<option value="${a}">${a}</option>`).join('');
+      document.getElementById('rollSkill').innerHTML = `<option value="">-- Nenhuma --</option>` +
+        Object.values(SKILLS).flat().map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+    function updateRollPoolPreview() {
+      if (!state) return;
+      const a = document.getElementById('rollAttr').value;
+      const s = document.getElementById('rollSkill').value;
+      const mod = parseInt(document.getElementById('diceMod').value) || 0;
+      const pool = (a ? (state.atributos[a] || 0) : 0) + (s ? (state.pericias[s] || 0) : 0) + mod;
+      if (a || s || mod !== 0) document.getElementById('dicePool').value = Math.max(1, pool);
+    }
+    function openDiceModal() {
+      document.getElementById('diceHunger').value = state ? (state.fome || 0) : 0;
+      document.getElementById('diceModal').classList.remove('hidden');
+    }
+    function closeDiceModal() { document.getElementById('diceModal').classList.add('hidden'); }
+    function rollV5Dice() {
+      const total = Math.max(1, parseInt(document.getElementById('dicePool').value) || 1);
+      const hunger = Math.min(total, Math.max(0, parseInt(document.getElementById('diceHunger').value) || 0));
+      const diff = Math.max(1, parseInt(document.getElementById('diceDiff').value) || 1);
+      const normalCount = total - hunger;
+      const results = [];
+      let tens = 0, hungerTen = false, baseSuccesses = 0;
+
+      for (let i = 0; i < normalCount; i++) {
+        const r = Math.floor(Math.random() * 10) + 1;
+        results.push({ val: r, hunger: false });
+        if (r >= 6 && r <= 9) baseSuccesses++;
+        if (r === 10) tens++;
+      }
+      for (let i = 0; i < hunger; i++) {
+        const r = Math.floor(Math.random() * 10) + 1;
+        results.push({ val: r, hunger: true });
+        if (r >= 6 && r <= 9) baseSuccesses++;
+        if (r === 10) { tens++; hungerTen = true; }
+      }
+      const critPairs = Math.floor(tens / 2);
+      const totalSuccesses = baseSuccesses + (critPairs * 4) + (tens % 2);
+      const passed = totalSuccesses >= diff;
+
+      const visual = document.getElementById('diceVisuals');
+      visual.innerHTML = '';
+      results.forEach(d => {
+        const el = document.createElement('span');
+        const isTen = d.val === 10;
+        el.className = `w-9 h-9 rounded-lg flex items-center justify-center font-bold text-sm border ${
+          d.hunger
+            ? (isTen ? 'bg-[#9e1b32] border-yellow-300 text-white shadow' : 'bg-[#450a14] border-[#9e1b32] text-rose-200')
+            : (isTen ? 'bg-amber-600/40 border-amber-300 text-amber-100' : d.val >= 6 ? 'bg-[#2a232d] border-[#c9a684] text-[#efe9e4]' : 'bg-[#151118] border-[#322830] text-[#776c65]')
+        }`;
+        el.textContent = d.val;
+        visual.appendChild(el);
+      });
+
+      document.getElementById('diceSummary').innerHTML =
+        `Sucessos: <span class="text-[#c9a684]">${totalSuccesses}</span> / Dificuldade ${diff} — ` +
+        (passed ? `<span class="text-emerald-400">Sucesso!</span>` : `<span class="text-rose-400">Falha</span>`) +
+        (critPairs > 0 ? ` <span class="text-amber-300">(Crítico!)</span>` : '');
+      document.getElementById('diceMessyAlert').classList.toggle('hidden', !(critPairs > 0 && hungerTen));
+      document.getElementById('diceResultBox').classList.remove('hidden');
+    }
+
+    // EXPORT / IMPORT JSON
+    function exportCurrentJSON() {
+      if (!state) return;
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(state.nome || 'personagem-unforgiven').toLowerCase().replace(/\s+/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSONToHub(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = Object.assign(createEmptyCharacter(), parsed);
+          imported.id = 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          characters.unshift(imported);
+          persistDatabase(imported, true);
+          renderHub();
+          showToast('Ficha importada e sincronizada!');
+        } catch (err) {
+          console.error('JSON inválido:', err);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.onload = async function () {
+      loadDatabase();
+      populateRollerSelects();
+      renderHub();
+
+      initSupabase();
+      const cloudChars = await fetchAllCharactersCloud();
+      if (cloudChars && cloudChars.length > 0) {
+        characters = cloudChars;
+        localStorage.setItem(DB_KEY, JSON.stringify(characters));
+        renderHub();
+      } else if (supabaseReady && characters.length > 0) {
+        for (const char of characters) {
+          await upsertCharacterCloud(char);
+        }
+      }
+    };
+  </script>
+</body>
+</html>
